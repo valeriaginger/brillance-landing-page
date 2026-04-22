@@ -1,6 +1,15 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { GeistSans } from "geist/font/sans"
+import { Great_Vibes } from "next/font/google"
 import "./globals.css"
+
+const heroBrillanceScript = Great_Vibes({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-hero-brillance-script",
+})
 
 export const metadata: Metadata = {
   title: "Brillance - Effortless Custom Contract Billing",
@@ -15,7 +24,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="antialiased">
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${heroBrillanceScript.variable} antialiased`}
+    >
       <body className="font-sans antialiased">{children}</body>
     </html>
   )

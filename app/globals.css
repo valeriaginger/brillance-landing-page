@@ -43,7 +43,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
   --color-background: var(--background);
@@ -117,6 +117,11 @@
 
 .font-instrument-serif {
   font-family: var(--font-instrument-serif);
+}
+
+/* Great Vibes — loaded in layout; safe for client components via CSS variable */
+.font-hero-brillance-script {
+  font-family: var(--font-hero-brillance-script), "Brush Script MT", cursive;
 }
 
 .mix-blend-multiply {

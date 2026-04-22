@@ -1,21 +1,59 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 
 // NASA photo – Bruce McCandless untethered spacewalk above Earth
 const PHOTO_URL = "/astronaut-space.jpg"
 
 export default function AstronautIntro({ onComplete }: { onComplete: () => void }) {
   const [fading, setFading] = useState(false)
+  const doneRef = useRef(false)
+  const onCompleteRef = useRef(onComplete)
+  const t1Ref = useRef<ReturnType<typeof window.setTimeout> | null>(null)
+  const t2Ref = useRef<ReturnType<typeof window.setTimeout> | null>(null)
+  onCompleteRef.current = onComplete
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return
+    doneRef.current = true
+    if (t1Ref.current) window.clearTimeout(t1Ref.current)
+    if (t2Ref.current) window.clearTimeout(t2Ref.current)
+    t1Ref.current = t2Ref.current = null
+    setFading(true)
+    window.setTimeout(() => {
+      onCompleteRef.current()
+    }, 780)
+  }, [])
 
   useEffect(() => {
-    const t1 = setTimeout(() => setFading(true), 4300)
-    const t2 = setTimeout(() => onComplete(), 5100)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [onComplete])
+    t1Ref.current = window.setTimeout(() => setFading(true), 4300)
+    t2Ref.current = window.setTimeout(() => {
+      if (doneRef.current) return
+      doneRef.current = true
+      if (t1Ref.current) window.clearTimeout(t1Ref.current)
+      t1Ref.current = null
+      onCompleteRef.current()
+    }, 5100)
+    return () => {
+      if (t1Ref.current) window.clearTimeout(t1Ref.current)
+      if (t2Ref.current) window.clearTimeout(t2Ref.current)
+      t1Ref.current = t2Ref.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finish()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [finish])
 
   return (
     <div
+      role="dialog"
+      aria-label="Intro animation"
+      onClick={() => finish()}
       style={{
         position: "fixed",
         inset: 0,
@@ -25,6 +63,7 @@ export default function AstronautIntro({ onComplete }: { onComplete: () => void 
         opacity: fading ? 0 : 1,
         transition: fading ? "opacity 0.75s ease-in" : "none",
         pointerEvents: fading ? "none" : "auto",
+        cursor: "pointer",
       }}
     >
       <style>{`
@@ -182,6 +221,22 @@ export default function AstronautIntro({ onComplete }: { onComplete: () => void 
 
       {/* ── SUBTLE SCAN LINE PASS (top to bottom) ── */}
       <ScanLine />
+
+      <div
+        style={{
+          position: "absolute",
+          bottom: 20,
+          right: 20,
+          zIndex: 10,
+          fontSize: 13,
+          letterSpacing: "0.04em",
+          color: "rgba(255,255,255,0.55)",
+          fontFamily: "system-ui, sans-serif",
+          pointerEvents: "none",
+        }}
+      >
+        Click or Esc to skip
+      </div>
     </div>
   )
 }

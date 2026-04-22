@@ -29,6 +29,11 @@ function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
   )
 }
 
+/** Desaturates hero photos toward grey (not full B&W) — applied on the images, not only overlays */
+const HERO_BG_IMAGE_FILTER = "grayscale(52%) saturate(0.62) contrast(1.03)"
+/** Lower = photos sit further back; overlays read as stronger “milky” white/cream */
+const HERO_BG_IMAGE_OPACITY = 0.52
+
 const NATURE_IMAGES = [
   { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=85", label: "Misty Mountain Peaks" },
   { src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=85", label: "Sunlit Forest Path" },
@@ -141,7 +146,7 @@ export default function LandingPage() {
           src={NATURE_IMAGES[bgIndex].src}
           alt={NATURE_IMAGES[bgIndex].label}
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: 0.70 }}
+          style={{ opacity: HERO_BG_IMAGE_OPACITY, filter: HERO_BG_IMAGE_FILTER }}
         />
         {/* Next image cross-fades in on top */}
         <img
@@ -149,14 +154,32 @@ export default function LandingPage() {
           alt={NATURE_IMAGES[bgNext].label}
           className="absolute inset-0 w-full h-full object-cover"
           style={{
-            opacity: bgTransitioning ? 0.70 : 0,
+            opacity: bgTransitioning ? HERO_BG_IMAGE_OPACITY : 0,
             transition: bgTransitioning ? "opacity 1s ease-in-out" : "none",
+            filter: HERO_BG_IMAGE_FILTER,
           }}
         />
-        {/* Gradient overlay for readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F3]/10 via-[#F7F5F3]/40 to-[#F7F5F3]" />
-        {/* Subtle vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(247,245,243,0.5)_100%)]" />
+        {/* Wash + gradient: top = light transparent grey‑green; mid → bottom = cream (readable for hero) */}
+        <div
+          className="absolute inset-0"
+          aria-hidden
+          style={{
+            background: `linear-gradient(
+              to bottom,
+              rgba(200, 220, 208, 0.14) 0%,
+              rgba(218, 235, 226, 0.28) 18%,
+              rgba(232, 244, 238, 0.48) 40%,
+              rgba(243, 247, 244, 0.72) 62%,
+              rgba(247, 245, 243, 0.92) 82%,
+              #f7f5f3 100%
+            )`,
+          }}
+        />
+        {/* Vignette — soft sage-tinted edges so it matches the top hue */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_34%,rgba(228,238,232,0.45)_58%,rgba(247,245,243,0.78)_100%)]"
+          aria-hidden
+        />
 
         {/* Slide indicators — bottom centre */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-auto z-10">
@@ -207,28 +230,28 @@ export default function LandingPage() {
               <div className="w-full max-w-[calc(100%-32px)] sm:max-w-[calc(100%-48px)] md:max-w-[calc(100%-64px)] lg:max-w-[700px] lg:w-[700px] h-10 sm:h-11 md:h-12 py-1.5 sm:py-2 px-3 sm:px-4 md:px-4 pr-2 sm:pr-3 bg-[#F7F5F3] backdrop-blur-sm shadow-[0px_0px_0px_2px_white] overflow-hidden rounded-[50px] flex justify-between items-center relative z-30">
                 <div className="flex justify-center items-center">
                   <div className="flex justify-start items-center">
-                    <div className="flex flex-col justify-center text-[#2F3037] text-sm sm:text-base md:text-lg lg:text-xl font-medium leading-5 font-sans">
+                    <div className="flex flex-col justify-center text-emerald-800 text-sm sm:text-base md:text-lg lg:text-xl font-semibold leading-5 font-sans tracking-tight">
                       Brillance
                     </div>
                   </div>
                   <div className="pl-3 sm:pl-4 md:pl-5 lg:pl-5 flex justify-start items-start hidden sm:flex flex-row gap-2 sm:gap-3 md:gap-4 lg:gap-4">
                     <div className="flex justify-start items-center">
-                      <div className="flex flex-col justify-center text-[rgba(49,45,43,0.80)] text-xs md:text-[13px] font-medium leading-[14px] font-sans">
+                      <div className="flex flex-col justify-center text-emerald-900/75 text-xs md:text-[13px] font-medium leading-[14px] font-sans">
                         Products
                       </div>
                     </div>
                     <div className="flex justify-start items-center">
-                      <div className="flex flex-col justify-center text-[rgba(49,45,43,0.80)] text-xs md:text-[13px] font-medium leading-[14px] font-sans">
+                      <div className="flex flex-col justify-center text-emerald-900/75 text-xs md:text-[13px] font-medium leading-[14px] font-sans">
                         Pricing
                       </div>
                     </div>
                     <div className="flex justify-start items-center">
-                      <div className="flex flex-col justify-center text-[rgba(49,45,43,0.80)] text-xs md:text-[13px] font-medium leading-[14px] font-sans">
+                      <div className="flex flex-col justify-center text-emerald-900/75 text-xs md:text-[13px] font-medium leading-[14px] font-sans">
                         Docs
                       </div>
                     </div>
                     <div className="flex justify-start items-center">
-                      <div className="flex flex-col justify-center text-[rgba(49,45,43,0.80)] text-xs md:text-[13px] font-medium leading-[14px] font-sans">
+                      <div className="flex flex-col justify-center text-emerald-900/75 text-xs md:text-[13px] font-medium leading-[14px] font-sans">
                         Support
                       </div>
                     </div>
@@ -269,10 +292,21 @@ export default function LandingPage() {
             <div className="pt-16 sm:pt-20 md:pt-24 lg:pt-[216px] pb-8 sm:pb-12 md:pb-16 flex flex-col justify-start items-center px-2 sm:px-4 md:px-8 lg:px-0 w-full sm:pl-0 sm:pr-0 pl-0 pr-0">
               <div className="w-full max-w-[937px] lg:w-[937px] flex flex-col justify-center items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
                 <div className="self-stretch rounded-[3px] flex flex-col justify-center items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8">
-                  <div className="w-full max-w-[748.71px] lg:w-[748.71px] text-center flex justify-center flex-col text-fuchsia-600 text-[24px] xs:text-[28px] sm:text-[36px] md:text-[52px] lg:text-[80px] font-bold leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0">
+                  <div className="w-full max-w-[748.71px] lg:w-[748.71px] text-center flex justify-center flex-col text-emerald-700 text-[21px] xs:text-[25px] sm:text-[32px] md:text-[46px] lg:text-[68px] font-bold leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-[1.18] font-sans tracking-tight px-2 sm:px-4 md:px-0">
                     Effortless custom contract
                     <br />
-                    billing by Brillance now at $2.99 per month!
+                    <span className="font-sans">billing by </span>
+                    <span className="font-hero-brillance-script text-[1.22em] sm:text-[1.2em] md:text-[1.18em] lg:text-[1.16em] text-emerald-800 inline-block align-middle leading-none">
+                      Brillance
+                    </span>
+                    <span className="inline-flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 font-sans">
+                      <span className="text-emerald-800/75 font-medium text-[0.9em] sm:text-[0.92em] md:text-[0.94em] lg:text-[0.95em]">
+                        now at
+                      </span>
+                      <span className="tabular-nums font-semibold tracking-tight text-emerald-950 text-[0.88em] sm:text-[0.9em] md:text-[0.92em] lg:text-[0.93em] rounded-md border border-emerald-900/[0.12] bg-emerald-950/[0.055] px-2 sm:px-2.5 py-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]">
+                        $2.99 per month!
+                      </span>
+                    </span>
                   </div>
                   <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
                     Streamline your billing process with seamless automation
